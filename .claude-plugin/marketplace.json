@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Focus-aware desktop notifications for Claude Code on macOS, Linux & Windows",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "plugins": [
     {
