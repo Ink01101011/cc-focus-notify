@@ -22,6 +22,8 @@
 #        approve+question are still honored as fallbacks)
 #   FOCUS_NOTIFY_BUNDLE_ID : macOS bundle id of your terminal, used for click-to-focus
 #                            (default: $__CFBundleIdentifier, else mapped from $TERM_PROGRAM)
+#   FOCUS_NOTIFY_NO_HINT : set to "1" to silence the one-time "install terminal-notifier"
+#                          hint shown on macOS when terminal-notifier is missing
 #
 # Click-to-focus: clicking the notification brings your terminal to the front.
 #   macOS  -> requires terminal-notifier (osascript can't make clickable notifications).
@@ -167,6 +169,19 @@ is_terminal_focused() {
 }
 
 # --- send -------------------------------------------------------------------
+# One-time hint when terminal-notifier is missing (it's needed for click-to-focus).
+# Shown as its own notification (hook stderr isn't surfaced to the user). Nags once;
+# delete the stamp to see it again, or set FOCUS_NOTIFY_NO_HINT=1 to silence it.
+warn_no_terminal_notifier() {
+  [ "${FOCUS_NOTIFY_NO_HINT:-0}" = "1" ] && return 0
+  printf '%s\n' "focus-notify: terminal-notifier not found — click-to-focus disabled. Install with: brew install terminal-notifier" >&2
+  local stamp="${XDG_CACHE_HOME:-$HOME/.cache}/focus-notify/tn-hint-shown"
+  [ -f "$stamp" ] && return 0
+  mkdir -p "$(dirname "$stamp")" 2>/dev/null || true
+  osascript -e 'display notification "Install terminal-notifier for click-to-focus: brew install terminal-notifier" with title "focus-notify"' >/dev/null 2>&1 || true
+  : > "$stamp" 2>/dev/null || true
+}
+
 send_mac() {
   if command -v terminal-notifier >/dev/null 2>&1; then
     # -activate makes a click bring the originating terminal to the front.
@@ -177,6 +192,7 @@ send_mac() {
     # osascript: notifies but cannot attach a clickable activation action.
     local m="${MESSAGE//\"/\\\"}" tt="${TITLE//\"/\\\"}"
     osascript -e "display notification \"$m\" with title \"$tt\" sound name \"$MAC_SOUND\"" >/dev/null 2>&1 || true
+    warn_no_terminal_notifier
   fi
 }
 

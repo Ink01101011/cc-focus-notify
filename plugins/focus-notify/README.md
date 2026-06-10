@@ -14,7 +14,7 @@ It fires a notification **only when your terminal is not the frontmost app** —
 
 Clicking a notification brings the originating terminal back to the front.
 
-- **macOS**: requires `terminal-notifier` — the built-in `osascript` notification can't carry a click action. The target terminal is taken from `$__CFBundleIdentifier` (or mapped from `$TERM_PROGRAM`). Without `terminal-notifier`, notifications still show but aren't clickable.
+- **macOS**: requires `terminal-notifier` — the built-in `osascript` notification can't carry a click action. The target terminal is taken from `$__CFBundleIdentifier` (or mapped from `$TERM_PROGRAM`). Without `terminal-notifier`, notifications still show but aren't clickable, and a **one-time hint** notification reminds you to install it (silence with `FOCUS_NOTIFY_NO_HINT=1`).
 - **Linux**: best-effort via `notify-send --action` + `xdotool` (depends on your notification daemon supporting actions).
 - **Windows**: not supported — clickable toast activation needs a registered COM activator, which a script can't provide. The three kinds still show.
 
@@ -51,6 +51,7 @@ All optional, via environment variables:
 | `FOCUS_NOTIFY_SOUND_APPROVE` | `Funk` | macOS sound for **approve** |
 | `FOCUS_NOTIFY_SOUND_QUESTION` | `Submarine` | macOS sound for **question** |
 | `FOCUS_NOTIFY_BUNDLE_ID` | `$__CFBundleIdentifier` | macOS bundle id to focus on click (auto-detected; override if detection is wrong) |
+| `FOCUS_NOTIFY_NO_HINT` | `0` | Set `1` to silence the one-time "install terminal-notifier" hint (macOS) |
 
 Legacy aliases still honored: `FOCUS_NOTIFY_SOUND_STOP` → finished, `FOCUS_NOTIFY_SOUND_NOTIF` → approve + question.
 
