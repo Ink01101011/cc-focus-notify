@@ -1,0 +1,17 @@
+{
+  "name": "focus-notify-marketplace",
+  "owner": {
+    "name": "Supakit Kitjanabumrungsak"
+  },
+  "metadata": {
+    "description": "Focus-aware desktop notifications for Claude Code on macOS & Linux",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "focus-notify",
+      "source": "./plugins/focus-notify",
+      "description": "Notify only when your terminal is NOT focused. Different sound for done vs. needs-input."
+    }
+  ]
+}

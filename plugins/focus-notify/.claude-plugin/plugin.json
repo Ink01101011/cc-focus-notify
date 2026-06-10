@@ -1,0 +1,10 @@
+{
+  "name": "focus-notify",
+  "version": "1.0.0",
+  "description": "Focus-aware desktop notifications for Claude Code. Fires only when your terminal is not the frontmost app, so you don't get spammed during short interactive turns. Separate sound for task-done (Stop) vs. needs-input (Notification).",
+  "author": {
+    "name": "Supakit Kitjanabumrungsak"
+  },
+  "keywords": ["notification", "macos", "linux", "hooks", "focus", "terminal-notifier"],
+  "hooks": "./hooks/hooks.json"
+}
