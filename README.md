@@ -5,7 +5,7 @@ A small public **Claude Code plugin marketplace** containing one plugin: [`focus
 ## Quick start
 
 ```bash
-/plugin marketplace add <your-gh-user>/cc-focus-notify
+/plugin marketplace add Ink01101011/cc-focus-notify
 /plugin install focus-notify@focus-notify-marketplace
 ```
 

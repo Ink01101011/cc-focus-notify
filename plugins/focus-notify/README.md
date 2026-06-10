@@ -22,7 +22,7 @@ Clicking a notification brings the originating terminal back to the front.
 
 ```bash
 # add the marketplace (this repo)
-/plugin marketplace add <your-gh-user>/cc-focus-notify
+/plugin marketplace add Ink01101011/cc-focus-notify
 
 # install the plugin
 /plugin install focus-notify@focus-notify-marketplace
