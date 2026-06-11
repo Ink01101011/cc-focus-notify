@@ -17,6 +17,10 @@
 #   FOCUS_NOTIFY_TERMS_WIN : space-separated process names treated as "your terminal" (Windows)
 #                         default: "WindowsTerminal mintty Code cmd powershell pwsh conhost wezterm-gui alacritty"
 #   FOCUS_NOTIFY_FORCE  : set to "1" to always notify, ignoring focus
+#   FOCUS_NOTIFY_USE_OSASCRIPT : set to "1" to force the osascript backend on macOS even
+#                         when terminal-notifier is installed. Use this if terminal-notifier's
+#                         banners are suppressed (e.g. its alert style is "None" in
+#                         System Settings > Notifications). Trade-off: no click-to-focus.
 #   FOCUS_NOTIFY_SOUND_FINISHED / _APPROVE / _QUESTION : per-kind sounds (macOS)
 #       (legacy FOCUS_NOTIFY_SOUND_STOP -> finished, FOCUS_NOTIFY_SOUND_NOTIF ->
 #        approve+question are still honored as fallbacks)
@@ -183,7 +187,7 @@ warn_no_terminal_notifier() {
 }
 
 send_mac() {
-  if command -v terminal-notifier >/dev/null 2>&1; then
+  if [ "${FOCUS_NOTIFY_USE_OSASCRIPT:-0}" != "1" ] && command -v terminal-notifier >/dev/null 2>&1; then
     # -activate makes a click bring the originating terminal to the front.
     local args=(-title "$TITLE" -message "$MESSAGE" -sound "$MAC_SOUND")
     [ -n "$BUNDLE_ID" ] && args+=(-activate "$BUNDLE_ID")
@@ -192,7 +196,9 @@ send_mac() {
     # osascript: notifies but cannot attach a clickable activation action.
     local m="${MESSAGE//\"/\\\"}" tt="${TITLE//\"/\\\"}"
     osascript -e "display notification \"$m\" with title \"$tt\" sound name \"$MAC_SOUND\"" >/dev/null 2>&1 || true
-    warn_no_terminal_notifier
+    # Nag about the missing tool only when it's genuinely absent — not when the user
+    # deliberately forced osascript via FOCUS_NOTIFY_USE_OSASCRIPT=1.
+    [ "${FOCUS_NOTIFY_USE_OSASCRIPT:-0}" = "1" ] || warn_no_terminal_notifier
   fi
 }
 
