@@ -10,6 +10,10 @@ It fires a notification **only when your terminal is not the frontmost app** —
 
 `approve` vs `question` is derived from the `Notification` hook's `message` (anything mentioning *permission* → approve, otherwise → question).
 
+## Why focus-aware?
+
+A notification is only useful when you're **not looking**. "Notify on every event" is worse than nothing — during a quick back-and-forth where you're watching the terminal, a banner on every turn is pure noise you'd mute within a day. So focus-notify checks the frontmost app and stays silent while your terminal is up; it only pings you for the long task you walked away from. The three distinct sounds let you tell *why* Claude paused — done, needs approval, or waiting — without looking at the screen.
+
 ## Click to focus
 
 Clicking a notification brings the originating terminal back to the front.
@@ -47,6 +51,7 @@ All optional, via environment variables:
 | `FOCUS_NOTIFY_TERMS` | `Ghostty iTerm2 Terminal Code Warp kitty Alacritty WezTerm` | macOS/Linux **app** names treated as "your terminal" (focus = silent) |
 | `FOCUS_NOTIFY_TERMS_WIN` | `WindowsTerminal mintty Code cmd powershell pwsh conhost wezterm-gui alacritty` | Windows **process** names treated as "your terminal" (focus = silent) |
 | `FOCUS_NOTIFY_FORCE` | `0` | Set `1` to always notify, ignore focus |
+| `FOCUS_NOTIFY_USE_OSASCRIPT` | `0` | Set `1` to force the `osascript` backend on macOS even when `terminal-notifier` is installed — use it if `terminal-notifier` banners are suppressed (alert style is **None** in System Settings). Trade-off: no click-to-focus. |
 | `FOCUS_NOTIFY_SOUND_FINISHED` | `Glass` | macOS sound for **finished** |
 | `FOCUS_NOTIFY_SOUND_APPROVE` | `Funk` | macOS sound for **approve** |
 | `FOCUS_NOTIFY_SOUND_QUESTION` | `Submarine` | macOS sound for **question** |
@@ -67,6 +72,29 @@ The **finished** notification also tries to show the last line of Claude's reply
 ## How it works
 
 A `Stop` hook and a `Notification` hook each call `scripts/notify.sh`, which asks the OS for the frontmost app and bails out silently if it's your terminal. Hooks are deterministic — they run every time the event fires, unlike prompting Claude to call a tool.
+
+## Usage scenarios
+
+- **You walked away during a long refactor.** Claude finishes → background `Glass` chime, banner shows the last line of its reply (e.g. *"All 14 tests pass."*). Click it → back in the terminal.
+- **Claude hits a command that needs approval.** `Funk` chime + the permission text — you know to come click **Allow** from the sound alone.
+- **Claude asks a clarifying question and goes idle.** `Submarine` chime + "Waiting for your input."
+- **You're actively watching a quick turn.** Silence — focus-notify saw the terminal was frontmost and bailed out.
+
+## Troubleshooting
+
+- **Nothing shows on macOS** → System Settings → Notifications: enable your terminal app (and `terminal-notifier`), and make sure the alert style isn't **None**. If `terminal-notifier`'s banners are blocked specifically, set `FOCUS_NOTIFY_USE_OSASCRIPT=1`.
+- **Notifies even when I'm looking at the terminal** → your terminal's app name isn't in `FOCUS_NOTIFY_TERMS` (macOS/Linux) / `FOCUS_NOTIFY_TERMS_WIN` (Windows). Add it. On macOS it must match what **System Events** reports.
+- **Never notifies on Linux** → check `notify-send` exists (`which notify-send`; install `libnotify-bin`). Without `xdotool` it can't detect focus, so it still notifies — if it's silent, the issue is `notify-send`.
+- **"finished" banner just says "Task finished"** → install `jq`; the last-reply-line enrichment needs it.
+- **Click does nothing on macOS** → install `terminal-notifier`; `osascript` notifications can't carry a click action. Wrong window focused → set `FOCUS_NOTIFY_BUNDLE_ID`.
+- **WSL doesn't work** → not covered. The Windows path expects native Git Bash (`uname -s` → `MINGW*`/`MSYS*`/`CYGWIN*`).
+
+## FAQ
+
+- **Does it send my transcript anywhere?** No. Everything runs locally. The "finished" enrichment only reads the local transcript file to grab the last reply line.
+- **Will it spam me during a chatty session?** No — while the terminal is frontmost it stays silent. That's the whole design.
+- **Do I need to edit `settings.json`?** No. Installing registers both hooks automatically.
+- **Can I get notifications even when watching the terminal?** Yes — set `FOCUS_NOTIFY_FORCE=1`.
 
 ## License
 
